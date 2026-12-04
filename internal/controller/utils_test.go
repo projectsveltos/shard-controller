@@ -19,6 +19,7 @@ package controller_test
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/go-logr/logr"
 	. "github.com/onsi/ginkgo/v2"
@@ -116,6 +117,44 @@ var _ = Describe("Utils", func() {
 		currentShard, ok := (*controller.ClusterMap)[*clusterRef]
 		Expect(ok).To(BeTrue())
 		Expect(currentShard).To(Equal(newShardKey))
+	})
+
+	It("validateShardKey accepts an empty key and DNS-1123 labels", func() {
+		Expect(controller.ValidateShardKey("")).To(Succeed())
+		Expect(controller.ValidateShardKey("shard1")).To(Succeed())
+		Expect(controller.ValidateShardKey("region-a-1")).To(Succeed())
+	})
+
+	It("validateShardKey rejects keys that could inject YAML in the Deployment templates", func() {
+		invalidKeys := []string{
+			"x\nspec:\n  replicas: 5",
+			"x\n",
+			"a b",
+			"UPPER",
+			"a.b",
+			"a_b",
+			"-a",
+			"a-",
+			"a: b",
+			"a\"b",
+			strings.Repeat("a", 64),
+		}
+		for _, key := range invalidKeys {
+			Expect(controller.ValidateShardKey(key)).ToNot(Succeed(), "key %q should be rejected", key)
+		}
+	})
+
+	It("trackCluster does not track a cluster with an invalid shard key", func() {
+		clusterRef := getClusterRef()
+		maliciousKey := "x\nspec:\n  template:\n    spec:\n      serviceAccountName: addon-controller"
+
+		Expect(controller.TrackCluster(context.TODO(), testEnv.Config, testEnv.Client, false,
+			"", "", "", clusterRef, maliciousKey, logger)).ToNot(Succeed())
+
+		_, ok := (*controller.ClusterMap)[*clusterRef]
+		Expect(ok).To(BeFalse())
+		_, ok = (*controller.ShardMap)[maliciousKey]
+		Expect(ok).To(BeFalse())
 	})
 
 	It("trackCluster registers all clusters matching a shard", func() {

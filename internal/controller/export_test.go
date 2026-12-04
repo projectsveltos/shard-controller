@@ -32,6 +32,7 @@ var (
 	DeployControllers   = deployControllers
 	UndeployControllers = undeployControllers
 	RedeployAllShards   = redeployAllShards
+	ValidateShardKey    = validateShardKey
 
 	GetPatchesFromConfigMap = getPatchesFromConfigMap
 	ApplyShardPatches       = applyShardPatches
