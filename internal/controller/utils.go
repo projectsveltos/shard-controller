@@ -36,6 +36,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/client-go/kubernetes"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
@@ -152,7 +153,32 @@ func processCluster(ctx context.Context, config *rest.Config, c client.Client,
 		currentShard = annotations[libsveltosv1beta1.ShardAnnotation]
 	}
 
+	if err := validateShardKey(currentShard); err != nil {
+		// The annotation is user controlled and the shard key is rendered in the
+		// shard Deployment templates. Do not return an error: retrying cannot succeed
+		// until the annotation changes, and that change triggers a new reconciliation.
+		logger.Error(err, "invalid shard annotation, ignoring cluster",
+			"annotation", libsveltosv1beta1.ShardAnnotation)
+		return nil
+	}
+
 	return trackCluster(ctx, config, c, agentInMgmtCluster, driftDetectionConfig, sveltosAgentConfig, sveltosApplierConfig, clusterRef, currentShard, logger)
+}
+
+// validateShardKey verifies a shard key is safe to render in the shard Deployment templates.
+// The key comes from a cluster annotation, so it must never contain anything but a DNS-1123 label
+// (lowercase alphanumerics and '-'). Otherwise newlines or YAML in the value would be injected
+// in the rendered Deployment. An empty key is valid: it means the default (non sharded) deployments.
+func validateShardKey(shardKey string) error {
+	if shardKey == "" {
+		return nil
+	}
+
+	if errs := validation.IsDNS1123Label(shardKey); len(errs) != 0 {
+		return fmt.Errorf("invalid shard key %q: %s", shardKey, strings.Join(errs, "; "))
+	}
+
+	return nil
 }
 
 // trackCluster starts tracking a cluster:
@@ -167,6 +193,11 @@ func processCluster(ctx context.Context, config *rest.Config, c client.Client,
 // removes projectsveltos deployments for old shard.
 func trackCluster(ctx context.Context, config *rest.Config, c client.Client, agentInMgmtCluster bool,
 	driftDetectionConfig, sveltosAgentConfig, sveltosApplierConfig string, cluster *corev1.ObjectReference, currentShardKey string, logger logr.Logger) error {
+
+	// Defense in depth: never let an unvalidated key reach the templates
+	if err := validateShardKey(currentShardKey); err != nil {
+		return err
+	}
 
 	mux.Lock()
 	defer mux.Unlock()
