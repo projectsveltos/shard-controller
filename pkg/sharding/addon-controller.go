@@ -44,7 +44,7 @@ spec:
         - --shard-key={{.SHARD}}
         - --capi-onboard-annotation=
         - --v=5
-        - --version=v1.18.0
+        - --version=main
         - --agent-in-mgmt-cluster=false
         command:
         - /manager
@@ -61,7 +61,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/addon-controller@sha256:6336179831af9ad61523c3d4ec4225eb8b945b1477183ab6e43bf959a04266fe
+        image: docker.io/projectsveltos/addon-controller@sha256:13aa492d526e380276e0a3061178467e7e95dad7ab6cbc2ad782df8d9db24d14
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -120,7 +120,7 @@ spec:
               fieldPath: metadata.namespace
         - name: IS_INITIALIZATION
           value: "true"
-        image: docker.io/projectsveltos/addon-controller@sha256:6336179831af9ad61523c3d4ec4225eb8b945b1477183ab6e43bf959a04266fe
+        image: docker.io/projectsveltos/addon-controller@sha256:13aa492d526e380276e0a3061178467e7e95dad7ab6cbc2ad782df8d9db24d14
         imagePullPolicy: IfNotPresent
         name: initialization
         securityContext:

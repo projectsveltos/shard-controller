@@ -41,7 +41,7 @@ spec:
         - --shard-key={{.SHARD}}
         - --capi-onboard-annotation=
         - --v=5
-        - --version=v1.18.0
+        - --version=main
         - --agent-in-mgmt-cluster=false
         command:
         - /manager
@@ -58,7 +58,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/healthcheck-manager@sha256:6688eb6c86807bd2888548f935c6e69de100ab78ab6a1cb548e0657da8275c0d
+        image: docker.io/projectsveltos/healthcheck-manager@sha256:24590ac516875d4548da9a7f73db24db7e40df6ba24a21c05b097014eb5d8598
         livenessProbe:
           failureThreshold: 3
           httpGet:
