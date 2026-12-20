@@ -41,7 +41,7 @@ spec:
         - --shard-key={{.SHARD}}
         - --capi-onboard-annotation=
         - --v=5
-        - --version=main
+        - --version=v1.19.0
         - --agent-in-mgmt-cluster=false
         command:
         - /manager
@@ -58,7 +58,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/event-manager@sha256:c3082037903e0daa2aa0623c5e07ae58c461185283d56dcccacb4a8149dd92b8
+        image: docker.io/projectsveltos/event-manager@sha256:f7a6792ee28b4f326c25c2e7ef28fd4166059475e31f8d45d90cc7592d8e6ab1
         livenessProbe:
           failureThreshold: 3
           httpGet:

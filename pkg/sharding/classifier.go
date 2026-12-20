@@ -44,7 +44,7 @@ spec:
         - --shard-key={{.SHARD}}
         - --capi-onboard-annotation=
         - --v=5
-        - --version=main
+        - --version=v1.19.0
         - --registry=
         - --agent-in-mgmt-cluster=false
         command:
@@ -62,7 +62,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/classifier@sha256:77b5edb45db5008a77393fc45c154de7cb16b60737c754ff3225b710e6af783c
+        image: docker.io/projectsveltos/classifier@sha256:a1b48a507a9e0a565257df7c256b769e1c026a5d7e62980ea6dcda2dae122344
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -110,7 +110,7 @@ spec:
               fieldPath: metadata.namespace
         - name: IS_INITIALIZATION
           value: "true"
-        image: docker.io/projectsveltos/classifier@sha256:77b5edb45db5008a77393fc45c154de7cb16b60737c754ff3225b710e6af783c
+        image: docker.io/projectsveltos/classifier@sha256:a1b48a507a9e0a565257df7c256b769e1c026a5d7e62980ea6dcda2dae122344
         imagePullPolicy: IfNotPresent
         name: migrate
         resources:
